@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gerenciador Saúde Mental Dra. Schwartz</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#fff6f8;
+padding:20px;
+}
+
+header{
+background:#f8dce8;
+padding:20px;
+border-radius:20px;
+margin-bottom:20px;
+text-align:center;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+header h1{
+color:#444;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+
+.kpi{
+padding:20px;
+border-radius:15px;
+text-align:center;
+font-size:20px;
+font-weight:bold;
+}
+
+.vermelho{
+background:#ffd6d6;
+}
+
+.laranja{
+background:#ffe2b7;
+}
+
+.amarelo{
+background:#fff4bf;
+}
+
+.verde{
+background:#dff8df;
+}
+
+.alertas{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+
+.alerta{
+padding:18px;
+border-radius:15px;
+font-weight:bold;
+font-size:18px;
+text-align:center;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:20px;
+margin-bottom:20px;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+.card h2{
+margin-bottom:15px;
+color:#555;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:15px;
+}
+
+.campo{
+display:flex;
+flex-direction:column;
+}
+
+.campo label{
+font-size:14px;
+font-weight:600;
+margin-bottom:5px;
+color:#555;
+}
+
+input,
+select,
+textarea{
+
+padding:10px;
+border-radius:12px;
+border:1px solid #ddd;
+font-size:14px;
+
+}
+
+textarea{
+min-height:100px;
+resize:vertical;
+}
+
+.botoes{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:20px;
+}
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.btnSalvar{
+background:#cce8ff;
+}
+
+.btnLimpar{
+background:#fff0b3;
+}
+
+.btnExportar{
+background:#dff8df;
+}
+
+.btnPdf{
+background:#e8d5ff;
+}
+
+.busca{
+margin-bottom:20px;
+}
+
+.busca input{
+width:100%;
+padding:15px;
+font-size:16px;
+}
+
+.tituloPainel{
+margin-bottom:15px;
+color:#444;
+}
+
+#painelPacientes{
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.pacienteLinha{
+
+display:grid;
+
+grid-template-columns:
+2fr
+1fr
+2fr
+2fr
+1fr;
+
+gap:10px;
+
+padding:15px;
+
+background:white;
+
+border-radius:15px;
+
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+
+align-items:center;
+
+}
+
+.coluna{
+font-size:14px;
+}
+
+.coluna strong{
+display:block;
+margin-bottom:5px;
+}
+
+.acao{
+display:flex;
+flex-direction:column;
+gap:5px;
+}
+
+.btnEditar{
+background:#cce8ff;
+}
+
+.btnExcluir{
+background:#ffd6d6;
+}
+
+.btnPacientePdf{
+background:#e8d5ff;
+}
+
+.statusCritico{
+border-left:10px solid red;
+}
+
+.statusUrgente{
+border-left:10px solid orange;
+}
+
+.statusAtencao{
+border-left:10px solid gold;
+}
+
+.statusOk{
+border-left:10px solid green;
+}
+
+@media(max-width:900px){
+
+.pacienteLinha{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>
+🧠 Gerenciador Saúde Mental Dra. Schwartz
+</h1>
+
+</header>
+
+<div class="alertas">
+
+<div class="alerta vermelho">
+
+🚨 Aplicações atrasadas:
+<span id="alertaAplicacao">0</span>
+
+</div>
+
+<div class="alerta vermelho">
+
+🚨 Receitas vencidas:
+<span id="alertaReceita">0</span>
+
+</div>
+
+<div class="alerta laranja">
+
+⚠️ Vencendo em até 3 dias:
+<span id="alertaUrgente">0</span>
+
+</div>
+
+</div>
+
+<div class="dashboard">
+
+<div class="kpi verde">
+🟢<br>
+<span id="baixoTotal">0</span><br>
+Baixo
+</div>
+
+<div class="kpi amarelo">
+🟡<br>
+<span id="medioTotal">0</span><br>
+Médio
+</div>
+
+<div class="kpi laranja">
+🟠<br>
+<span id="altoTotal">0</span><br>
+Alto
+</div>
+
+<div class="kpi vermelho">
+🔴<br>
+<span id="muitoAltoTotal">0</span><br>
+Muito Alto
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>📁 Dados do Paciente</h2>
+
+<div class="grid">
+
+<div class="campo">
+<label>Número do Prontuário</label>
+<input id="prontuario">
+</div>
+
+<div class="campo">
+<label>Nome Completo</label>
+<input id="nome">
+</div>
+
+<div class="campo">
+<label>Data de Nascimento</label>
+<input type="date" id="nascimento">
+</div>
+
+<div class="campo">
+<label>Sexo</label>
+<select id="sexo">
+<option>Feminino</option>
+<option>Masculino</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Microárea</label>
+<input id="microarea">
+</div>
+
+<div class="campo">
+<label>ACS Responsável</label>
+<input id="acs">
+</div>
+
+<div class="campo">
+<label>CAPS</label>
+<select id="caps">
+<option>Sim</option>
+<option>Não</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Busca Ativa</label>
+<select id="buscaAtiva">
+<option>Sim</option>
+<option>Não</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Paciente Delicado ⭐</label>
+<select id="delicado">
+<option>Não</option>
+<option>Sim</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Estratificação de Risco</label>
+<select id="risco">
+<option>Baixo</option>
+<option>Médio</option>
+<option>Alto</option>
+<option>Muito Alto</option>
+</select>
+</div>
+
+</div>
+<h2 style="margin-top:30px;">💉 Controle de Medicações</h2>
+
+<div class="grid">
+
+<div class="campo">
+<label>Nome da Medicação</label>
+<input id="medicacao" placeholder="Ex: Haloperidol Decanoato">
+</div>
+
+<div class="campo">
+<label>Dose</label>
+<input id="dose" placeholder="Ex: 50mg">
+</div>
+
+<div class="campo">
+<label>Via</label>
+<select id="via">
+<option>IM</option>
+<option>VO</option>
+<option>EV</option>
+<option>SC</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Data da Última Aplicação</label>
+<input type="date" id="ultimaAplicacao">
+</div>
+
+<div class="campo">
+<label>Intervalo (dias)</label>
+<input type="number" id="intervalo" placeholder="30">
+</div>
+
+<div class="campo">
+<label>Próxima Aplicação</label>
+<input type="date" id="proximaAplicacao">
+</div>
+
+<div class="campo">
+<label>Aplicação Realizada?</label>
+<select id="aplicacaoRealizada">
+<option>Sim</option>
+<option>Não</option>
+</select>
+</div>
+
+</div>
+
+<h2 style="margin-top:30px;">💗 Controle de Anticoncepcional</h2>
+
+<div class="grid">
+
+<div class="campo">
+<label>Nome do Anticoncepcional</label>
+<input id="nomeAc" placeholder="Ex: Mesigyna">
+</div>
+
+<div class="campo">
+<label>Última Aplicação</label>
+<input type="date" id="ultimaAc">
+</div>
+
+<div class="campo">
+<label>Intervalo (dias)</label>
+<input type="number" id="intervaloAc">
+</div>
+
+<div class="campo">
+<label>Próxima Aplicação</label>
+<input type="date" id="proximaAc">
+</div>
+
+<div class="campo">
+<label>Aplicação Realizada?</label>
+<select id="acRealizado">
+<option>Sim</option>
+<option>Não</option>
+</select>
+</div>
+
+</div>
+
+<h2 style="margin-top:30px;">📄 Controle de Receita</h2>
+
+<div class="grid">
+
+<div class="campo">
+<label>Receita Emitida em</label>
+<input type="date" id="receitaEmitida">
+</div>
+
+<div class="campo">
+<label>Validade da Receita</label>
+<select id="validadeReceita">
+
+<option value="30">30 dias</option>
+<option value="60">60 dias</option>
+<option value="180">180 dias</option>
+
+</select>
+</div>
+
+<div class="campo">
+<label>Próxima Renovação</label>
+<input type="date" id="renovacaoReceita">
+</div>
+
+<div class="campo">
+<label>Receita Renovada?</label>
+<select id="receitaRenovada">
+<option>Sim</option>
+<option>Não</option>
+</select>
+</div>
+
+</div>
+
+<h2 style="margin-top:30px;">📋 Acompanhamento</h2>
+
+<div class="grid">
+
+<div class="campo">
+<label>Diagnóstico Principal</label>
+<input id="diagnostico">
+</div>
+
+<div class="campo">
+<label>CID Principal</label>
+<input id="cid">
+</div>
+
+<div class="campo">
+<label>Internação Psiquiátrica Prévia</label>
+<select id="internacao">
+<option>Não</option>
+<option>Sim</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Tentativa de Suicídio Prévia</label>
+<select id="suicidio">
+<option>Não</option>
+<option>Sim</option>
+</select>
+</div>
+
+<div class="campo">
+<label>Uso de Substâncias</label>
+<select id="substancias">
+<option>Não</option>
+<option>Sim</option>
+</select>
+</div>
+
+</div>
+
+<div class="campo" style="margin-top:15px;">
+
+<label>Observações Importantes</label>
+
+<textarea id="observacoes"
+placeholder="Informações relevantes para acompanhamento..."></textarea>
+
+</div>
+
+<div class="botoes">
+
+<button class="btnSalvar" id="btnSalvar">
+💾 Salvar Paciente
+</button>
+
+<button class="btnLimpar" id="btnLimpar">
+🧹 Limpar Formulário
+</button>
+
+<button class="btnExportar" id="btnExportar">
+📁 Exportar JSON
+</button>
+
+<button class="btnPdf" id="btnPdfGeral">
+📄 PDF Geral
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>🔎 Busca de Pacientes</h2>
+
+<div class="busca">
+
+<input
+type="text"
+id="campoBusca"
+placeholder="Digite nome, prontuário, ACS ou microárea">
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2 class="tituloPainel">
+🚨 Painel Inteligente
+</h2>
+
+<div class="pacienteLinha" style="font-weight:bold;background:#f5f5f5;">
+
+<div>👤 Paciente</div>
+
+<div>🚨 Risco</div>
+
+<div>💉 Medicação</div>
+
+<div>⚠️ Alertas</div>
+
+<div>⚙️ Ações</div>
+
+</div>
+
+<div id="painelPacientes">
+
+<!-- preenchido automaticamente -->
+
+</div>
+
+</div>
+<script>
+
+let pacientes =
+JSON.parse(
+localStorage.getItem("saudeMental")
+) || [];
+
+let pacienteEditando = null;
+
+function salvarLocal(){
+
+localStorage.setItem(
+"saudeMental",
+JSON.stringify(pacientes)
+);
+
+}
+
+function limparFormulario(){
+
+document.querySelectorAll(
+"input, textarea"
+).forEach(c=>{
+
+if(c.type!="file")
+c.value="";
+
+});
+
+document.querySelectorAll(
+"select"
+).forEach(c=>{
+
+c.selectedIndex=0;
+
+});
+
+pacienteEditando = null;
+
+}
+
+function diasEntre(data){
+
+if(!data) return 9999;
+
+const hoje = new Date();
+
+const alvo = new Date(data);
+
+const diff =
+(alvo-hoje)/(1000*60*60*24);
+
+return Math.floor(diff);
+
+}
+
+function calcularProximaAplicacao(){
+
+if(
+ultimaAplicacao.value &&
+intervalo.value
+){
+
+let d =
+new Date(
+ultimaAplicacao.value
+);
+
+d.setDate(
+d.getDate() +
+parseInt(intervalo.value)
+);
+
+proximaAplicacao.value =
+d.toISOString()
+.substring(0,10);
+
+}
+
+}
+
+function calcularProximaAc(){
+
+if(
+ultimaAc.value &&
+intervaloAc.value
+){
+
+let d =
+new Date(
+ultimaAc.value
+);
+
+d.setDate(
+d.getDate() +
+parseInt(intervaloAc.value)
+);
+
+proximaAc.value =
+d.toISOString()
+.substring(0,10);
+
+}
+
+}
+
+function calcularRenovacao(){
+
+if(
+receitaEmitida.value &&
+validadeReceita.value
+){
+
+let d =
+new Date(
+receitaEmitida.value
+);
+
+d.setDate(
+d.getDate() +
+parseInt(validadeReceita.value)
+);
+
+renovacaoReceita.value =
+d.toISOString()
+.substring(0,10);
+
+}
+
+}
+
+ultimaAplicacao.onchange =
+calcularProximaAplicacao;
+
+intervalo.oninput =
+calcularProximaAplicacao;
+
+ultimaAc.onchange =
+calcularProximaAc;
+
+intervaloAc.oninput =
+calcularProximaAc;
+
+receitaEmitida.onchange =
+calcularRenovacao;
+
+validadeReceita.onchange =
+calcularRenovacao;
+
+btnLimpar.onclick =
+limparFormulario;
+
+btnSalvar.onclick =
+function(){
+
+const paciente = {
+
+id:
+pacienteEditando ||
+Date.now(),
+
+prontuario:
+prontuario.value,
+
+nome:
+nome.value,
+
+nascimento:
+nascimento.value,
+
+sexo:
+sexo.value,
+
+microarea:
+microarea.value,
+
+acs:
+acs.value,
+
+caps:
+caps.value,
+
+buscaAtiva:
+buscaAtiva.value,
+
+delicado:
+delicado.value,
+
+risco:
+risco.value,
+
+medicacao:
+medicacao.value,
+
+dose:
+dose.value,
+
+via:
+via.value,
+
+ultimaAplicacao:
+ultimaAplicacao.value,
+
+intervalo:
+intervalo.value,
+
+proximaAplicacao:
+proximaAplicacao.value,
+
+aplicacaoRealizada:
+aplicacaoRealizada.value,
+
+nomeAc:
+nomeAc.value,
+
+ultimaAc:
+ultimaAc.value,
+
+intervaloAc:
+intervaloAc.value,
+
+proximaAc:
+proximaAc.value,
+
+acRealizado:
+acRealizado.value,
+
+receitaEmitida:
+receitaEmitida.value,
+
+validadeReceita:
+validadeReceita.value,
+
+renovacaoReceita:
+renovacaoReceita.value,
+
+receitaRenovada:
+receitaRenovada.value,
+
+diagnostico:
+diagnostico.value,
+
+cid:
+cid.value,
+
+internacao:
+internacao.value,
+
+suicidio:
+suicidio.value,
+
+substancias:
+substancias.value,
+
+observacoes:
+observacoes.value
+
+};
+
+if(pacienteEditando){
+
+pacientes =
+pacientes.map(p=>
+
+p.id===pacienteEditando
+? paciente
+: p
+
+);
+
+}else{
+
+pacientes.push(
+paciente
+);
+
+}
+
+salvarLocal();
+
+limparFormulario();
+
+renderizar();
+
+};
+
+campoBusca.oninput =
+renderizar;
+
+function excluirPaciente(id){
+
+if(
+!confirm(
+"Excluir paciente?"
+)
+) return;
+
+pacientes =
+pacientes.filter(
+p=>p.id!==id
+);
+
+salvarLocal();
+
+renderizar();
+
+}
+
+function editarPaciente(id){
+
+const p =
+pacientes.find(
+x=>x.id===id
+);
+
+if(!p) return;
+
+pacienteEditando =
+id;
+
+prontuario.value =
+p.prontuario;
+
+nome.value =
+p.nome;
+
+nascimento.value =
+p.nascimento;
+
+sexo.value =
+p.sexo;
+
+microarea.value =
+p.microarea;
+
+acs.value =
+p.acs;
+
+caps.value =
+p.caps;
+
+buscaAtiva.value =
+p.buscaAtiva;
+
+delicado.value =
+p.delicado;
+
+risco.value =
+p.risco;
+
+medicacao.value =
+p.medicacao;
+
+dose.value =
+p.dose;
+
+via.value =
+p.via;
+
+ultimaAplicacao.value =
+p.ultimaAplicacao;
+
+intervalo.value =
+p.intervalo;
+
+proximaAplicacao.value =
+p.proximaAplicacao;
+
+aplicacaoRealizada.value =
+p.aplicacaoRealizada;
+
+nomeAc.value =
+p.nomeAc;
+
+ultimaAc.value =
+p.ultimaAc;
+
+intervaloAc.value =
+p.intervaloAc;
+
+proximaAc.value =
+p.proximaAc;
+
+acRealizado.value =
+p.acRealizado;
+
+receitaEmitida.value =
+p.receitaEmitida;
+
+validadeReceita.value =
+p.validadeReceita;
+
+renovacaoReceita.value =
+p.renovacaoReceita;
+
+receitaRenovada.value =
+p.receitaRenovada;
+
+diagnostico.value =
+p.diagnostico;
+
+cid.value =
+p.cid;
+
+internacao.value =
+p.internacao;
+
+suicidio.value =
+p.suicidio;
+
+substancias.value =
+p.substancias;
+
+observacoes.value =
+p.observacoes;
+
+window.scrollTo(
+{
+top:0,
+behavior:"smooth"
+}
+);
+
+}
+function prioridadePaciente(p){
+
+let aplicacao =
+diasEntre(
+p.proximaAplicacao
+);
+
+let receita =
+diasEntre(
+p.renovacaoReceita
+);
+
+let anticoncepcional =
+diasEntre(
+p.proximaAc
+);
+
+if(aplicacao < 0)
+return 1;
+
+if(receita < 0)
+return 2;
+
+if(
+p.nomeAc &&
+anticoncepcional < 0
+)
+return 3;
+
+if(aplicacao <= 3)
+return 4;
+
+if(receita <= 7)
+return 5;
+
+if(
+p.delicado==="Sim"
+)
+return 6;
+
+if(
+p.risco==="Muito Alto"
+)
+return 7;
+
+if(
+p.risco==="Alto"
+)
+return 8;
+
+if(
+p.risco==="Médio"
+)
+return 9;
+
+return 10;
+
+}
+
+function classePaciente(p){
+
+let aplicacao =
+diasEntre(
+p.proximaAplicacao
+);
+
+let receita =
+diasEntre(
+p.renovacaoReceita
+);
+
+if(
+aplicacao < 0 ||
+receita < 0
+){
+
+return "statusCritico";
+
+}
+
+if(
+aplicacao <= 3 ||
+receita <= 7
+){
+
+return "statusUrgente";
+
+}
+
+if(
+p.risco==="Alto" ||
+p.risco==="Muito Alto"
+){
+
+return "statusAtencao";
+
+}
+
+return "statusOk";
+
+}
+
+function gerarAlerta(p){
+
+let aplicacao =
+diasEntre(
+p.proximaAplicacao
+);
+
+let receita =
+diasEntre(
+p.renovacaoReceita
+);
+
+let anticoncepcional =
+diasEntre(
+p.proximaAc
+);
+
+if(aplicacao < 0){
+
+return `
+🔴 APLICAÇÃO ATRASADA
+<br>
+Há
+${Math.abs(aplicacao)}
+dias
+`;
+
+}
+
+if(receita < 0){
+
+return `
+🔴 RECEITA VENCIDA
+<br>
+Há
+${Math.abs(receita)}
+dias
+`;
+
+}
+
+if(
+p.nomeAc &&
+anticoncepcional < 0
+){
+
+return `
+🔴 ANTICONCEPCIONAL
+ATRASADO
+`;
+
+}
+
+if(aplicacao <= 3){
+
+return `
+🟠 Aplicação vence
+em ${aplicacao} dias
+`;
+
+}
+
+if(receita <= 7){
+
+return `
+🟠 Receita vence
+em ${receita} dias
+`;
+
+}
+
+if(
+p.risco==="Muito Alto"
+){
+
+return `
+🟡 Muito Alto Risco
+`;
+
+}
+
+if(
+p.risco==="Alto"
+){
+
+return `
+🟡 Alto Risco
+`;
+
+}
+
+return `
+🟢 Em Dia
+`;
+
+}
+
+function renderizar(){
+
+const painel =
+document.getElementById(
+"painelPacientes"
+);
+
+painel.innerHTML = "";
+
+let filtro =
+campoBusca.value
+.toLowerCase();
+
+let lista =
+pacientes.filter(p=>{
+
+return (
+
+p.nome
+.toLowerCase()
+.includes(filtro)
+
+||
+
+p.prontuario
+.toLowerCase()
+.includes(filtro)
+
+||
+
+p.microarea
+.toLowerCase()
+.includes(filtro)
+
+||
+
+p.acs
+.toLowerCase()
+.includes(filtro)
+
+);
+
+});
+
+lista.sort(
+
+(a,b)=>
+
+prioridadePaciente(a)
+-
+prioridadePaciente(b)
+
+);
+
+let baixo = 0;
+let medio = 0;
+let alto = 0;
+let muito = 0;
+
+let atrasados = 0;
+let vencidas = 0;
+let urgentes = 0;
+
+lista.forEach(p=>{
+
+if(
+p.risco==="Baixo"
+) baixo++;
+
+if(
+p.risco==="Médio"
+) medio++;
+
+if(
+p.risco==="Alto"
+) alto++;
+
+if(
+p.risco==="Muito Alto"
+) muito++;
+
+if(
+diasEntre(
+p.proximaAplicacao
+) < 0
+){
+
+atrasados++;
+
+}
+
+if(
+diasEntre(
+p.renovacaoReceita
+) < 0
+){
+
+vencidas++;
+
+}
+
+if(
+diasEntre(
+p.proximaAplicacao
+) <= 3
+){
+
+urgentes++;
+
+}
+
+painel.innerHTML += `
+
+<div class="pacienteLinha ${classePaciente(p)}">
+
+<div class="coluna">
+
+<strong>
+👤 Paciente
+</strong>
+
+${p.nome}
+
+<br>
+
+📁 ${p.prontuario}
+
+<br>
+
+🎂 ${p.nascimento}
+
+<br>
+
+🏘️ ${p.microarea}
+
+<br>
+
+👩‍⚕️ ${p.acs}
+
+</div>
+
+<div class="coluna">
+
+<strong>
+🚨 Risco
+</strong>
+
+${p.risco}
+
+<br>
+
+⭐ ${p.delicado}
+
+<br>
+
+📍 CAPS:
+${p.caps}
+
+<br>
+
+🔎 Busca Ativa:
+${p.buscaAtiva}
+
+</div>
+
+<div class="coluna">
+
+<strong>
+💉 Medicação
+</strong>
+
+${p.medicacao}
+
+<br>
+
+Dose:
+${p.dose}
+
+<br>
+
+Via:
+${p.via}
+
+<br>
+
+Próxima:
+${p.proximaAplicacao}
+
+</div>
+
+<div class="coluna">
+
+<strong>
+⚠️ Alertas
+</strong>
+
+${gerarAlerta(p)}
+
+</div>
+
+<div class="acao">
+
+<button
+class="btnEditar"
+onclick="
+editarPaciente(
+${p.id}
+)">
+✏️ Editar
+</button>
+
+<button
+class="btnExcluir"
+onclick="
+excluirPaciente(
+${p.id}
+)">
+🗑️ Excluir
+</button>
+
+<button
+class="btnPacientePdf"
+onclick="
+gerarPDFPaciente(
+${p.id}
+)">
+📄 PDF
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+baixoTotal.innerText =
+baixo;
+
+medioTotal.innerText =
+medio;
+
+altoTotal.innerText =
+alto;
+
+muitoAltoTotal.innerText =
+muito;
+
+alertaAplicacao.innerText =
+atrasados;
+
+alertaReceita.innerText =
+vencidas;
+
+alertaUrgente.innerText =
+urgentes;
+
+}
+
+renderizar();
+btnExportar.onclick = function(){
+
+const dados =
+JSON.stringify(
+pacientes,
+null,
+2
+);
+
+const blob =
+new Blob(
+[dados],
+{
+type:
+"application/json"
+}
+);
+
+const link =
+document.createElement(
+"a"
+);
+
+link.href =
+URL.createObjectURL(
+blob
+);
+
+link.download =
+"saude_mental_dra_schwartz.json";
+
+link.click();
+
+};
+
+const importarInput =
+document.createElement(
+"input"
+);
+
+importarInput.type =
+"file";
+
+importarInput.accept =
+".json";
+
+document.body.appendChild(
+importarInput
+);
+
+const btnImportar =
+document.createElement(
+"button"
+);
+
+btnImportar.innerHTML =
+"📥 Importar JSON";
+
+btnImportar.className =
+"btnExportar";
+
+document.querySelector(
+".botoes"
+).appendChild(
+btnImportar
+);
+
+btnImportar.onclick =
+function(){
+
+importarInput.click();
+
+};
+
+importarInput.onchange =
+function(e){
+
+const arquivo =
+e.target.files[0];
+
+if(!arquivo)
+return;
+
+const reader =
+new FileReader();
+
+reader.onload =
+function(ev){
+
+try{
+
+pacientes =
+JSON.parse(
+ev.target.result
+);
+
+salvarLocal();
+
+renderizar();
+
+alert(
+"Importado com sucesso"
+);
+
+}catch{
+
+alert(
+"Arquivo inválido"
+);
+
+}
+
+};
+
+reader.readAsText(
+arquivo
+);
+
+};
+
+function gerarPDFPaciente(id){
+
+const p =
+pacientes.find(
+x=>x.id===id
+);
+
+if(!p)
+return;
+
+const {
+jsPDF
+} =
+window.jspdf;
+
+const doc =
+new jsPDF();
+
+let y = 20;
+
+doc.setFontSize(16);
+
+doc.text(
+"GERENCIADOR SAUDE MENTAL",
+20,
+y
+);
+
+y += 10;
+
+doc.text(
+"DRA SCHWARTZ",
+20,
+y
+);
+
+y += 15;
+
+doc.setFontSize(11);
+
+doc.text(
+"Paciente: " + p.nome,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Prontuario: " + p.prontuario,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Nascimento: " + p.nascimento,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Microarea: " + p.microarea,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"ACS: " + p.acs,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Risco: " + p.risco,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"CAPS: " + p.caps,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Busca Ativa: " +
+p.buscaAtiva,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Medicacao: " +
+p.medicacao,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Dose: " +
+p.dose,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Proxima Aplicacao: " +
+p.proximaAplicacao,
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+"Receita: " +
+p.renovacaoReceita,
+20,
+y
+);
+
+y += 12;
+
+doc.text(
+"Observacoes:",
+20,
+y
+);
+
+y += 8;
+
+doc.text(
+String(
+p.observacoes || ""
+),
+20,
+y
+);
+
+doc.save(
+p.nome +
+".pdf"
+);
+
+}
+
+btnPdfGeral.onclick =
+function(){
+
+const {
+jsPDF
+} =
+window.jspdf;
+
+const doc =
+new jsPDF();
+
+let y = 15;
+
+doc.setFontSize(16);
+
+doc.text(
+"RELATORIO GERAL",
+15,
+y
+);
+
+y += 15;
+
+pacientes.forEach(p=>{
+
+if(y > 260){
+
+doc.addPage();
+
+y = 20;
+
+}
+
+doc.setFontSize(10);
+
+doc.text(
+
+`${p.nome}
+ | ${p.prontuario}
+ | ${p.risco}
+ | ${p.proximaAplicacao}`,
+
+15,
+y
+
+);
+
+y += 8;
+
+});
+
+doc.save(
+"relatorio_geral.pdf"
+);
+
+};
+
+renderizar();
+
+</script>
+
+</body>
+
+</html>
